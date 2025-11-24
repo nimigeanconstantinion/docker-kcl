@@ -1,0 +1,104 @@
+{
+  "id": "rsk",
+  "realm": "rsk",
+  "enabled": true,
+
+  "clients": [
+    {
+      "clientId": "react-client",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:5174/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
+      "clientId": "spring-api",
+      "protocol": "openid-connect",
+      "bearerOnly": false,
+      "publicClient": false,
+        "secret": "your-secret-key-here-change-in-production",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false
+    }
+  ],
+
+  "roles": {
+    "realm": [
+      {
+        "name": "USER",
+        "description": "Standard user",
+        "composite": true,
+        "clientRole": false,
+        "composites": {
+          "client": {
+            "spring-api": ["read:serv"]
+          }
+        }
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrator",
+        "composite": true,
+        "clientRole": false,
+        "composites": {
+          "client": {
+            "spring-api": ["read:serv", "write:serv"]
+          }
+        }
+        
+      }
+    ],
+    "client": {
+      "spring-api": [
+        {
+          "name": "read:serv",
+          "description": "Read productsa"
+        },
+        {
+          "name": "write:serv",
+          "description": "Write products"
+        }
+      ]
+    }
+  },
+
+  "users": [
+    {
+      "username": "test",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER"],
+      "clientRoles": {
+        "account": ["view-profile"]
+      }
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}
